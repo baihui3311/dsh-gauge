@@ -1,0 +1,51 @@
+{
+  "name": "dsh-plugin-m10-gauge-personal",
+  "version": "0.1.0",
+  "private": false,
+  "engines": {
+    "node": ">=22.13.0",
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "description": "AI检具管理·个人版：node:sqlite 本地库、零外部依赖、单人离线、局域网多端。",
+  "keywords": [
+    "dsh-gauge",
+    "dsh-plugin",
+    "deepseek-harness",
+    "gauge-management"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baihui3311/dsh-gauge.git"
+  },
+  "homepage": "https://github.com/baihui3311/dsh-gauge#readme",
+  "type": "module",
+  "exports": {
+    ".": "./server/index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "files": [
+    "client.js",
+    "server/",
+    "locale/",
+    "scripts/",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "dependencies": {}
+}

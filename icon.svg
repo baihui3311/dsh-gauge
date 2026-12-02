@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="M10 gauge caliper">
+  <defs>
+    <linearGradient id="gauge-beam" x1="6" y1="28" x2="58" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FB9FF"/>
+      <stop offset="1" stop-color="#3E7BF0"/>
+    </linearGradient>
+    <linearGradient id="gauge-jaw" x1="8" y1="12" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F63D6"/>
+      <stop offset="1" stop-color="#1E4AA8"/>
+    </linearGradient>
+    <linearGradient id="gauge-slide" x1="30" y1="24" x2="44" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B3F91"/>
+      <stop offset="1" stop-color="#122C68"/>
+    </linearGradient>
+  </defs>
+  <!-- 主尺梁 -->
+  <rect x="6" y="29" width="52" height="8" rx="2.5" fill="url(#gauge-beam)"/>
+  <!-- 刻度 -->
+  <g stroke="#0C1F4A" stroke-opacity=".55" stroke-width="1.4">
+    <path d="M18 30v4M24 30v4M30 30v4M48 30v4M54 30v4"/>
+  </g>
+  <!-- 固定卡爪（左端，上下） -->
+  <path d="M8 29V13a2 2 0 0 1 4 0v16Z" fill="url(#gauge-jaw)"/>
+  <path d="M8 37v13a2 2 0 0 0 4 0V37Z" fill="url(#gauge-jaw)"/>
+  <!-- 游标滑块 -->
+  <rect x="32" y="25" width="12" height="16" rx="2.5" fill="url(#gauge-slide)"/>
+  <!-- 活动卡爪（上下） -->
+  <path d="M40 25V15a1.8 1.8 0 0 1 3.6 0v10Z" fill="url(#gauge-jaw)"/>
+  <path d="M40 41v9a1.8 1.8 0 0 0 3.6 0v-9Z" fill="url(#gauge-jaw)"/>
+  <!-- 微调旋钮 -->
+  <circle cx="38" cy="33" r="2.6" fill="#DCE8FF" stroke="#0C1F4A" stroke-opacity=".5" stroke-width="1"/>
+  <!-- 高光 -->
+  <path d="M8 13h4M8 50h4" stroke="#E8F1FF" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".8"/>
+</svg>

@@ -1,0 +1,13 @@
+# Bundle patch for dsh-plugin-m10-gauge-personal（个人版检具插件）
+# 顶层必须为 YAML 数组（宿主解析硬约定；对象形态装上即失败）。
+# 行 id 同时是侧栏面板 id 与 main 插槽 key，与个人 web 构建产物 client.js 的 PANEL_ID 严格同值
+# （scripts/buildPersonalGaugeWeb.mjs 注入 PANEL_ID=m10-gauge-personal；包名 NS 另行存放，勿混用）。
+# name 必须写「包名」：harness 据此解析包并读取其 package.json 的 dsh.client 与 dsh.bundle.patch。
+- insert:
+    - id: m10-gauge-personal
+      name: 'dsh-plugin-m10-gauge-personal'
+      config:
+        routePrefix: '/m10-gauge-personal'
+        moduleKey: 'gauge'
+        # dataDir: 'D:/M10GaugePersonalData'
+        # sampleGauges: true

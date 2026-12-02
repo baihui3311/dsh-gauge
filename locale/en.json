@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AI Gauge Management (Personal)",
+    "description": "Local offline gauge management plugin (zero external deps, node:sqlite) covering archives, parts/spares, inspection, maintenance, repair, borrow/return, usage reports, stocktaking, scrap, and 15 reports."
+  }
+}

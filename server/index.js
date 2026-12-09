@@ -164,16 +164,8 @@ function normalizeFormArray(list, numericKeys) {
   return out
 }
 
-// 本机登录账户名（对齐模具个人版方案A）：离线/账号服务缺失时 /user、/pages 与新单据 FCreater 的回落来源。
-// os.userInfo() 属 Node 内置零依赖；异常/空值如实回落「本机用户」，不伪造用户名。
-const LOCAL_USER = (() => {
-  try {
-    const u = os.userInfo().username
-    return u ? u.charAt(0).toUpperCase() + u.slice(1) : '本机用户'
-  } catch {
-    return '本机用户'
-  }
-})()
+// 未登录 Harness 时操作员名称留空（不再回退本机 Windows 用户名）。
+const LOCAL_USER = ''
 // 操作员名解析（Harness 登录账号优先，逐字对齐模具个人版 makeOperator）：
 // 显示规则与宿主账号菜单一致，name 为空时取 contact；watch(..., true) 即时感知身份变化；
 // 服务缺失/未登录/离线/异常时回落本机用户。deepseekAccount 非本包静态 inject，必须用 ctx.inject 动态获取。

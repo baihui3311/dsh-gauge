@@ -108,7 +108,9 @@ export function buildFilterMeta(strFunc = '203201', dictOptions = {}, itemOption
       ? itemOptions[f.itemRef]
       : ((f.dict && Array.isArray(dictOptions[f.dict])) ? dictOptions[f.dict] : (Array.isArray(f.enum) ? f.enum : null))
     if (opts && opts.length) row._options = opts.map((v) => ({ value: String(v), label: String(v) }))
-    else if (f.itemRef) row.FInputType = '手工录入'
+    // itemRef 字段源表 0 行时不再降级「手工录入」：保持「下拉查询选择」语义，由前端空态下拉兜底
+    //   （只能从列表选、不能自由乱填，杜绝脏数据）。此前降级会让供应商/客户等空基础资料字段变成自由文本框
+    //   （2026-12-09 走查 #2：基础资料关联缺失；同 pages.js infoRow 口径）。
     return row
   }
   const filterRow = (f) => {

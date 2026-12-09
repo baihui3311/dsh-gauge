@@ -84,15 +84,16 @@ export function itemOperate(db, body = {}, curOrg = '') {
   const ftype = String(body.FItemType || body.strFunc || body.ftype || '').trim()
   const def = ITEM_DEFS[ftype]
   if (!def) return { ok: false, message: `未知基础资料类别：${ftype}` }
-  const op = String(body.op || body.action || body.operType || '').toLowerCase()
-  const fid = Number(body.FID || body.fid || body.id || 0)
-  const fnumber = String(body.FNumber ?? body.fnumber ?? body['代码'] ?? '').trim()
-  const fname = String(body.FName ?? body.fname ?? body['名称'] ?? '').trim()
-  const isRoot = Number(body.FIsRoot ?? 0) ? 1 : 0
-  const parentNo = String(body.FParentNumber ?? '0').trim() || '0'
+  const fobj = body.Form && typeof body.Form === 'object' && !Array.isArray(body.Form) ? body.Form : {}
+  const op = String(body.FOperType || body.op || body.action || body.operType || '').toLowerCase()
+  const fid = Number(fobj['自增列'] ?? body.FID ?? body.fid ?? body.id ?? 0)
+  const fnumber = String(fobj.fnumber ?? fobj['代码'] ?? body.FNumber ?? body.fnumber ?? body['代码'] ?? '').trim()
+  const fname = String(fobj.fname ?? fobj['名称'] ?? body.FName ?? body.fname ?? body['名称'] ?? '').trim()
+  const isRoot = (op === 'addgroups' || Number(body.FIsRoot ?? 0)) ? 1 : 0
+  const parentNo = String(fobj.groupnumber ?? body.FParentNumber ?? '0').trim() || '0'
   const org = isGlobalItemType(ftype) ? '' : String(curOrg || '')
 
-  if (op === 'add' || op === 'insert' || op === 'create' || (!op && !fid)) {
+  if (op === 'add' || op === 'addgroups' || op === 'insert' || op === 'create' || (!op && !fid)) {
     if (!fnumber) return { ok: false, message: '代码不能为空' }
     if (!fname) return { ok: false, message: '名称不能为空' }
     const dup = db.prepare('select FID from T_GA_Item where FItemType = ? and FNumber = ? and deleted_at is null').get(ftype, fnumber)

@@ -604,7 +604,8 @@ function buildInfoField(f, fType, tabNo, ctx, attachedTargets = null) {
   else if (f.dict && ctx.dictOptions && Array.isArray(ctx.dictOptions[f.dict])) opts = ctx.dictOptions[f.dict]
   else if (Array.isArray(f.enum)) opts = f.enum
   if (opts && opts.length) row._options = opts.map((v) => ({ value: String(v), label: String(v) }))
-  else if (f.itemRef || f.refOf || f.gaRef) row.FInputType = '手工录入'
+  // itemRef/refOf/gaRef 字段源表 0 行时不再降级「手工录入」：保持下拉语义由前端空态下拉兜底（杜绝脏数据）
+  //   （2026-12-09 走查 #2，同 personal.schema.js 口径）。
 
   if (f.attach && typeof f.attach === 'object') {
     const srcTable = f.gaRef ? 'T_GA_Gauge' : ((f.refOf && PAGE_DEFS[f.refOf] && PAGE_DEFS[f.refOf].table) || '')

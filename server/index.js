@@ -515,12 +515,14 @@ export function createRoutes(adapter, prefix = '/m10-gauge-personal/api', operat
 
   routes[`${prefix}/report`] = async (req, res) => {
     const b = await readBody(req)
-    return json(res, 200, runReport(adapter.db, String(b.strFunc || ''), b.filterForm || {}))
+    // dtfilter = 前端 ReportView 契约键（{关键字:值}，对齐企业 /report）；filterForm 为旧兼容键。
+    return json(res, 200, runReport(adapter.db, String(b.strFunc || ''), b.dtfilter || b.filterForm || {}))
   }
 
   routes[`${prefix}/reportdetail`] = async (req, res) => {
     const b = await readBody(req)
-    return json(res, 200, runReportDetail(adapter.db, String(b.strFunc || ''), b.row || {}))
+    const focusRow = (Array.isArray(b.dtFoucuseRow) && b.dtFoucuseRow[0]) || b.row || {}
+    return json(res, 200, runReportDetail(adapter.db, String(b.strFunc || ''), focusRow, b.strTab || 'usage'))
   }
 
   routes[`${prefix}/image`] = async (req, res) => {
@@ -587,13 +589,27 @@ export function createRoutes(adapter, prefix = '/m10-gauge-personal/api', operat
     res.end(buf)
   }
 
-  // 推广位/广告本地路由（与个人版模具/设备一致，零外部请求）
-  registerPromoRoutes(routes, adapter, prefix)
-  routes[`${prefix}/promo/device-info`] = async (_req, res) => {
-    const raw = adapter.getSetting('promo.vip_expire_at', '')
-    const exp = raw ? Number(raw) || 0 : 0
-    return json(res, 200, { ok: true, isVip: exp > Date.now(), expireAt: exp })
-  }
+  // 推广位本地路由 v3（与模具/设备个人版同构：零外部请求，素材只认包内 creatives.json 白名单，kill switch 见 globalEnabled）
+  // moduleKey=gauge：模块隔离——模具的码只能激活模具，检具的码只能激活检具（v3 payload 末段校验）
+  // device-info 由 promo.js 统一注册（含设备码/主机名/局域网IP/版本），此处不再自定义简化版以免覆盖 v3 信息卡
+  // lanIp 简易现扫（仅信息卡回传卖家参考用，非二维码绑定路径）：按 192.168>172>10 降权 VPN 段，60s 缓存
+  registerPromoRoutes(routes, adapter, prefix, { moduleKey: 'gauge', version: String(PKG.version || ''), hostLanIp: (() => {
+    let cache = { at: 0, ip: '' }
+    return () => {
+      const now = Date.now()
+      if (now - cache.at < 60000) return cache.ip
+      const rank = (ip) => ip.startsWith('192.168.') ? 0 : /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 1 : ip.startsWith('10.') ? 2 : 3
+      const ok = (ip) => !!ip && ip !== '0.0.0.0' && !ip.startsWith('127.') && !ip.startsWith('169.254.')
+      const pool = []
+      try {
+        const ifaces = os.networkInterfaces()
+        for (const k of Object.keys(ifaces)) for (const a of ifaces[k] || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal && ok(a.address)) pool.push(a.address)
+      } catch { /* ignore */ }
+      pool.sort((a, b) => rank(a) - rank(b))
+      if (pool[0]) cache = { at: now, ip: pool[0] }
+      return cache.ip
+    }
+  })() })
 
   return routes
 }

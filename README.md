@@ -1,6 +1,6 @@
 # AI检具管理（DeepSeek Harness 插件）
 
-[![Version](https://img.shields.io/badge/version-v0.1.0-blue)](https://github.com/baihui3311/dsh-gauge/tree/v0.1.0)
+[![Version](https://img.shields.io/badge/version-v0.1.4-blue)](https://github.com/baihui3311/dsh-gauge/tree/v0.1.4)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.13-339933)](https://nodejs.org/)
 
 > 面向工厂计量/品质现场的检具全生命周期管理插件（个人版）。数据存本机 SQLite，无需 SQL Server、无需外部网关，断网也能用。

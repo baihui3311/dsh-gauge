@@ -553,11 +553,13 @@ export async function analyzeWithAi(adapter, body = {}) {
   const useSkill = body.useSkill !== false
   const skillId = body.skillId ? Number(body.skillId) : 0
   const prefs = getAiBehaviorSettings(adapter)
-  const autoExtractMemory = body.autoExtractMemory !== undefined ? Boolean(body.autoExtractMemory) : prefs.autoMemory
-  const autoDistillKb = body.autoKb !== undefined ? Boolean(body.autoKb) : prefs.autoKb
+  const reqUseMemory = body.useMemory !== false
+  const reqUseKb = body.useKb !== false
+  const autoExtractMemory = reqUseMemory && (body.autoExtractMemory !== undefined ? Boolean(body.autoExtractMemory) : prefs.autoMemory)
+  const autoDistillKb = reqUseKb && (body.autoKb !== undefined ? Boolean(body.autoKb) : prefs.autoKb)
 
   // 纯记忆设定指令（如「记住以后默认按 30 天周期校验」）：直接写入记忆并给出简洁确认，不误触发业务 Skill
-  const isPureMemoryCmd = /^(请|帮我)?(记住|记一下|以后都|我习惯|默认按)/i.test(question) && !/[？?]/.test(question)
+  const isPureMemoryCmd = reqUseMemory && (/^(请|帮我)?(记住|记一下|以后都|我习惯|默认按)/i.test(question) && !/[？?]/.test(question))
   if (isPureMemoryCmd) {
     const det = detectPreferenceMemory(question)
     const prefText = det?.content || question

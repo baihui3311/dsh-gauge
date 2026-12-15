@@ -12,7 +12,13 @@ import {
 import { isItemStrFunc } from './sqlite/personal.item.js'
 import { buildPushNextRow } from './sqlite/personal.push.js'
 import { isReportStrFunc, buildReportFilterMeta, runReport, runReportDetail } from './sqlite/personal.report.js'
-import { getAiConfig, saveAiConfig, analyzeLocal } from './sqlite/personal.ai.js'
+import {
+  getAiConfig, saveAiConfig, analyzeWithAi,
+  getAiBehaviorSettings, saveAiBehaviorSettings,
+  listMemories, saveMemory, deleteMemory, clearMemories, importMemoriesBulk,
+  listKbDocs, createKbDoc, createKbFromChat, toggleKbDoc, deleteKbDoc, getKbDocChunks, searchKbChunks,
+  listSkills, saveSkill, deleteSkill,
+} from './sqlite/personal.ai.js'
 import { registerPersonalTools } from './sqlite/personal.tools.js'
 import { registerPromoRoutes } from './promo/promo.js'
 
@@ -559,7 +565,70 @@ export function createRoutes(adapter, prefix = '/m10-gauge-personal/api', operat
   }
   routes[`${prefix}/ai-analyze`] = async (req, res) => {
     const b = await readBody(req)
-    return json(res, 200, analyzeLocal(adapter, b.question || b.prompt || ''))
+    return json(res, 200, await analyzeWithAi(adapter, b))
+  }
+  routes[`${prefix}/ai-memory`] = async (req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1')
+    if (req.method === 'DELETE') {
+      if (u.searchParams.get('all') === '1') return json(res, 200, clearMemories(adapter))
+      return json(res, 200, deleteMemory(adapter, u.searchParams.get('id')))
+    }
+    if (req.method === 'POST') {
+      const b = await readBody(req)
+      if (b && b.action === 'delete') return json(res, 200, deleteMemory(adapter, b.id))
+      if (b && b.action === 'clear') return json(res, 200, clearMemories(adapter))
+      if (b && b.action === 'import') return json(res, 200, importMemoriesBulk(adapter, b))
+      return json(res, 200, saveMemory(adapter, b))
+    }
+    return json(res, 200, listMemories(adapter))
+  }
+  routes[`${prefix}/ai-prefs`] = async (req, res) => {
+    if (req.method === 'POST') {
+      const b = await readBody(req)
+      return json(res, 200, saveAiBehaviorSettings(adapter, b))
+    }
+    return json(res, 200, getAiBehaviorSettings(adapter))
+  }
+  routes[`${prefix}/ai-memory/import`] = async (req, res) => {
+    const b = await readBody(req, 5 * 1024 * 1024)
+    return json(res, 200, importMemoriesBulk(adapter, b))
+  }
+  routes[`${prefix}/ai-kb/from-chat`] = async (req, res) => {
+    const b = await readBody(req, 5 * 1024 * 1024)
+    return json(res, 200, await createKbFromChat(adapter, b))
+  }
+  routes[`${prefix}/ai-kb`] = async (req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1')
+    if (req.method === 'DELETE') {
+      return json(res, 200, deleteKbDoc(adapter, u.searchParams.get('id')))
+    }
+    if (req.method === 'POST') {
+      const b = await readBody(req, 20 * 1024 * 1024)
+      if (b && b.action === 'toggle') return json(res, 200, toggleKbDoc(adapter, b.id, b.enabled))
+      if (b && b.action === 'delete') return json(res, 200, deleteKbDoc(adapter, b.id))
+      return json(res, 200, createKbDoc(adapter, b))
+    }
+    return json(res, 200, listKbDocs(adapter))
+  }
+  routes[`${prefix}/ai-kb/chunks`] = async (req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1')
+    return json(res, 200, getKbDocChunks(adapter, u.searchParams.get('id')))
+  }
+  routes[`${prefix}/ai-kb/search`] = async (req, res) => {
+    const b = await readBody(req)
+    return json(res, 200, { ok: true, items: searchKbChunks(adapter, b.query || b.q || '', Number(b.topK) || 5) })
+  }
+  routes[`${prefix}/ai-skill`] = async (req, res) => {
+    const u = new URL(req.url || '/', 'http://127.0.0.1')
+    if (req.method === 'DELETE') {
+      return json(res, 200, deleteSkill(adapter, u.searchParams.get('id')))
+    }
+    if (req.method === 'POST') {
+      const b = await readBody(req)
+      if (b && b.action === 'delete') return json(res, 200, deleteSkill(adapter, b.id))
+      return json(res, 200, saveSkill(adapter, b))
+    }
+    return json(res, 200, listSkills(adapter))
   }
 
   const logoPath = join(adapter.dataDir, 'custom-logo.bin')

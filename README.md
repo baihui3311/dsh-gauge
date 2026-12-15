@@ -1,6 +1,6 @@
 # AI检具管理（DeepSeek Harness 插件）
 
-[![Version](https://img.shields.io/badge/version-v0.1.7-blue)](https://github.com/baihui3311/dsh-gauge/tree/v0.1.7)
+[![Version](https://img.shields.io/badge/version-v0.1.8-blue)](https://github.com/baihui3311/dsh-gauge/tree/v0.1.8)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.13-339933)](https://nodejs.org/)
 
 > 面向工厂计量/品质现场的检具全生命周期管理插件（个人版）。数据存本机 SQLite，无需 SQL Server、无需外部网关，断网也能用。
@@ -14,10 +14,10 @@
 在 Harness「插件」→「添加插件」中填写：
 
 ```text
-https://github.com/baihui3311/dsh-gauge.git#v0.1.7
+https://github.com/baihui3311/dsh-gauge.git#v0.1.8
 ```
 
-> 首次安装建议锁 tag；跟随主线可去掉 `#v0.1.7`。其他安装方式见[安装方式怎么选](#安装方式怎么选)。
+> 首次安装建议锁 tag；跟随主线可去掉 `#v0.1.8`。其他安装方式见[安装方式怎么选](#安装方式怎么选)。
 
 ### 2. 首次使用
 
@@ -47,7 +47,7 @@ https://github.com/baihui3311/dsh-gauge.git#v0.1.7
 | 维修管理 | 3 | 检具报修单、检具维修任务单、检具维修记录 |
 | 业务处理 | 5 | 检具领用记录单、检具归还记录单、检具使用汇报单、检具盘点记录单、检具报废单 |
 | 报表分析 | 15 | 检具履历、日/周/月使用情况统计、日常业务处理记录、月度保养计划执行统计、周人员任务分配执行统计、近12个月故障次数统计、现存报废预测，以及领用/归还/点检/保养/报修/维修/盘点/寿命记录 |
-| AI 助手 | — | 数据分析（配置 AI 接口后可对报表/台账做智能解读） |
+| AI 助手 | — | AI 工作台（智能问答、模糊指令直达、快捷建单）、用户记忆 / 知识库 / 技能沉淀与挂载、数据分析（配置 AI 接口后可对报表/台账做智能解读） |
 
 ### 与企业版/原厂 MES 的口径差异（请先看）
 
@@ -93,7 +93,7 @@ https://github.com/baihui3311/dsh-gauge.git#v0.1.7
    等价写法：`github:baihui3311/dsh-gauge`。锁版本在末尾加 `#` 和 tag / 分支 / commit：
 
    ```
-   https://github.com/baihui3311/dsh-gauge.git#v0.1.7
+   https://github.com/baihui3311/dsh-gauge.git#v0.1.8
    ```
 
 2. 宿主对 git 地址不做包内容预检，整仓交给 pnpm，读的是**仓库根的 `package.json`**——本仓采用「根即插件包」布局正是为此。

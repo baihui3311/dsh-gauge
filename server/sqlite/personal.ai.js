@@ -714,3 +714,52 @@ export async function analyzeWithAi(adapter, body = {}) {
     }
   }
 }
+
+
+export async function testAiConnection(body) {
+  const b = body && typeof body === 'object' ? body : {}
+  const modelName = String(b.model || '').trim()
+  const rawUrl = String(b.baseUrl || 'http://127.0.0.1:11434/v1').trim().replace(/\/+$/, '')
+  const key = String(b.apiKey || '').trim()
+  if (!modelName) return { ok: false, msg: '请先填写模型名称' }
+  const endpoint = /\/chat\/completions$/i.test(rawUrl)
+    ? rawUrl
+    : /\/v\d+$/i.test(rawUrl)
+      ? `${rawUrl}/chat/completions`
+      : `${rawUrl}/v1/chat/completions`
+  const t0 = Date.now()
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 12000)
+  try {
+    const headers = { 'Content-Type': 'application/json' }
+    if (key) headers['Authorization'] = `Bearer ${key}`
+    const rsp = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: modelName,
+        messages: [{ role: 'user', content: 'hi' }],
+        max_tokens: 8,
+        stream: false,
+      }),
+    })
+    const ms = Date.now() - t0
+    if (rsp.ok) {
+      return { ok: true, ms, msg: `连接成功（${ms}ms）` }
+    }
+    let detail = ''
+    try {
+      const j = await rsp.json()
+      detail = (j && j.error && j.error.message) || (j && j.message) || ''
+    } catch {}
+    return { ok: false, status: rsp.status, msg: `连接失败 (${rsp.status})${detail ? '：' + String(detail).slice(0, 80) : ''}` }
+  } catch (e) {
+    const errMsg = e && e.name === 'AbortError'
+      ? '连接超时（12秒），请检查接口地址或网络'
+      : `请求失败：${String((e && e.message) || e).slice(0, 80)}`
+    return { ok: false, msg: errMsg }
+  } finally {
+    clearTimeout(timer)
+  }
+}

@@ -18,6 +18,7 @@ import {
   listMemories, saveMemory, deleteMemory, clearMemories, importMemoriesBulk,
   listKbDocs, createKbDoc, createKbFromChat, toggleKbDoc, deleteKbDoc, getKbDocChunks, searchKbChunks,
   listSkills, saveSkill, deleteSkill,
+  testAiConnection,
 } from './sqlite/personal.ai.js'
 import { registerPersonalTools } from './sqlite/personal.tools.js'
 import { registerPromoRoutes } from './promo/promo.js'
@@ -562,6 +563,10 @@ export function createRoutes(adapter, prefix = '/m10-gauge-personal/api', operat
   routes[`${prefix}/ai-config`] = async (req, res) => {
     if (req.method === 'POST') return json(res, 200, saveAiConfig(adapter, await readBody(req)))
     return json(res, 200, getAiConfig(adapter))
+  }
+  routes[`${prefix}/ai-test`] = async (req, res) => {
+    const b = await readBody(req)
+    return json(res, 200, await testAiConnection(b))
   }
   routes[`${prefix}/ai-analyze`] = async (req, res) => {
     const b = await readBody(req)
